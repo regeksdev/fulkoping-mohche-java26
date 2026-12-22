@@ -1,4 +1,4 @@
 package se.gritacademy.server;
 
-public record Ad() {
+public record Ad(long id, String subject, String description, int price, Seller seller) {
 }

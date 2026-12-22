@@ -7,11 +7,15 @@ import java.util.List;
 
 @RestController
 public class ServerController {
-    @GetMapping("/api/ads")
-    public List<String> listAds() {
-        return List.of();
+
+    private final AdRepository repository;
+
+    public ServerController(AdRepository repository) {
+        this.repository = repository;
     }
 
+    @GetMapping("/api/ads")
+    public List<Ad> listAds() {
+        return repository.findAll();
+    }
 }
-
-
