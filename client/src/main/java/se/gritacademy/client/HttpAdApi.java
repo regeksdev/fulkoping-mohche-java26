@@ -3,6 +3,16 @@ package se.gritacademy.client;
 import java.util.List;
 import java.util.Optional;
 
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
+
+
 /**
  * Implementation av {@link AdApi} som anropar servern över HTTP.
  *
@@ -13,6 +23,10 @@ public class HttpAdApi implements AdApi {
 
     private final String baseUrl;
 
+    private final HttpClient httpClient = HttpClient.newHttpClient();
+    private final JsonMapper jsonMapper = JsonMapper.builder().build();
+
+
     /** @param baseUrl serverns adress, till exempel http://localhost:8080 */
     public HttpAdApi(String baseUrl) {
         this.baseUrl = baseUrl;
@@ -20,7 +34,28 @@ public class HttpAdApi implements AdApi {
 
     @Override
     public List<Ad> listAds() {
-        throw new UnsupportedOperationException("TODO: implementera");
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/api/ads"))
+                .GET()
+                .build();
+
+        try {
+            HttpResponse<String> response = httpClient.send(
+                    request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() != 200) {
+                throw new IllegalStateException(
+                        "Kunde inte hämta annonser. Servern svarade med HTTP "
+                                + response.statusCode());
+            }
+
+            return jsonMapper.readValue(response.body(), new TypeReference<List<Ad>>() {});
+        } catch (IOException e) {
+            throw new IllegalStateException("Kunde inte kommunicera med servern.", e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Anropet till servern avbröts.", e);
+        }
     }
 
     @Override

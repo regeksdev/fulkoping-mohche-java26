@@ -23,6 +23,8 @@ public class App {
         //   5. Radera annons
         //   0. Avsluta
         // och bara använda 'api' för att prata med servern.
-        System.out.println("Fulköpings Köp och Sälj – klienten är inte implementerad än (server: " + baseUrl + ")");
+
+        System.out.println(api.listAds());
+        //System.out.println("Fulköpings Köp och Sälj – klienten är inte implementerad än (server: " + baseUrl + ")");
     }
 }
