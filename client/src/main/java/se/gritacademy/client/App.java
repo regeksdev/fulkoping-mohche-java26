@@ -25,6 +25,10 @@ public class App {
         // och bara använda 'api' för att prata med servern.
 
         System.out.println(api.listAds());
+        System.out.println(api.getAd(1));
+        System.out.println(api.getAd(999));
+
+
         //System.out.println("Fulköpings Köp och Sälj – klienten är inte implementerad än (server: " + baseUrl + ")");
     }
 }

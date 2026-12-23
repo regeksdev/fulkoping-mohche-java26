@@ -39,23 +39,15 @@ public class HttpAdApi implements AdApi {
                 .GET()
                 .build();
 
-        try {
-            HttpResponse<String> response = httpClient.send(
-                    request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = send(request);
 
-            if (response.statusCode() != 200) {
-                throw new IllegalStateException(
-                        "Kunde inte hämta annonser. Servern svarade med HTTP "
-                                + response.statusCode());
-            }
-
-            return jsonMapper.readValue(response.body(), new TypeReference<List<Ad>>() {});
-        } catch (IOException e) {
-            throw new IllegalStateException("Kunde inte kommunicera med servern.", e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Anropet till servern avbröts.", e);
+        if (response.statusCode() != 200) {
+            throw new IllegalStateException(
+                    "Kunde inte hämta annonser. Servern svarade med HTTP "
+                            + response.statusCode());
         }
+
+        return jsonMapper.readValue(response.body(), new TypeReference<List<Ad>>() {});
     }
 
     @Override
@@ -65,7 +57,25 @@ public class HttpAdApi implements AdApi {
 
     @Override
     public Optional<Ad> getAd(long id) {
-        throw new UnsupportedOperationException("TODO: implementera");
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/api/ads/" + id))
+                .GET()
+                .build();
+
+        HttpResponse<String> response = send(request);
+
+        if (response.statusCode() == 404) {
+            return Optional.empty();
+        }
+
+        if (response.statusCode() != 200) {
+            throw new IllegalStateException(
+                    "Kunde inte hämta annonsen. Servern svarade med HTTP "
+                            + response.statusCode());
+        }
+
+        Ad ad = jsonMapper.readValue(response.body(), Ad.class);
+        return Optional.of(ad);
     }
 
     @Override
@@ -82,4 +92,17 @@ public class HttpAdApi implements AdApi {
     public boolean deleteAd(long id, String pin) {
         throw new UnsupportedOperationException("TODO: implementera");
     }
+
+    private HttpResponse<String> send(HttpRequest request) {
+        try {
+            return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (IOException e) {
+            throw new IllegalStateException("Kunde inte kommunicera med servern.", e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Anropet till servern avbröts.", e);
+        }
+    }
+
+
 }
