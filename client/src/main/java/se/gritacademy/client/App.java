@@ -28,6 +28,14 @@ public class App {
         System.out.println(api.getAd(1));
         System.out.println(api.getAd(999));
 
+        Seller seller = new Seller("Anna", "anna@example.com", null);
+        NewAd newAd = new NewAd("Testcykel", "Skapad från Java-klienten", 300, seller, null);
+
+        Ad created = api.createAd(newAd);
+        System.out.println("Skapad annons med id: " + created.id());
+        System.out.println(api.getAd(created.id()));
+
+
 
         //System.out.println("Fulköpings Köp och Sälj – klienten är inte implementerad än (server: " + baseUrl + ")");
     }

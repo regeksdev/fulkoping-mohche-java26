@@ -80,7 +80,26 @@ public class HttpAdApi implements AdApi {
 
     @Override
     public Ad createAd(NewAd ad) {
-        throw new UnsupportedOperationException("TODO: implementera");
+        String json = jsonMapper.writeValueAsString(ad);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/api/ads"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+        HttpResponse<String> response = send(request);
+
+        if (response.statusCode() == 400) {
+            throw new IllegalArgumentException("Servern avvisade annonsen: ogiltiga uppgifter.");
+        }
+        if (response.statusCode() != 201) {
+            throw new IllegalStateException(
+                    "Kunde inte skapa annonsen. Servern svarade med HTTP "
+                            + response.statusCode());
+        }
+
+        return jsonMapper.readValue(response.body(), Ad.class);
     }
 
     @Override
