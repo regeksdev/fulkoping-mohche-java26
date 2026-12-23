@@ -35,6 +35,19 @@ public class App {
         System.out.println("Skapad annons med id: " + created.id());
         System.out.println(api.getAd(created.id()));
 
+        System.out.println("Uppdatera pris från 300 till 250: " + created.id());
+        System.out.println(api.updatePrice(created.id(), 250, null));
+        System.out.println(api.getAd(created.id()));
+        System.out.println(api.updatePrice(999, 250, null));
+
+
+        long id = created.id();
+        System.out.println(api.deleteAd(id)); // true
+        System.out.println(api.getAd(id));   // Optional.empty
+        System.out.println(api.deleteAd(id)); // false
+
+
+
 
 
         //System.out.println("Fulköpings Köp och Sälj – klienten är inte implementerad än (server: " + baseUrl + ")");

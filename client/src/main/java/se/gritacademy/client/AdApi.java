@@ -36,8 +36,7 @@ public interface AdApi {
     /**
      * DELETE /api/ads/{id}.
      *
-     * @param pin pinkod som skickas i headern X-Pin (VG1), eller null på G-nivå
      * @return true om servern svarade 204, false vid 404 eller 403
      */
-    boolean deleteAd(long id, String pin);
+    boolean deleteAd(long id);
 }

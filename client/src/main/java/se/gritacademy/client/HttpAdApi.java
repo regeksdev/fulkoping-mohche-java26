@@ -104,12 +104,53 @@ public class HttpAdApi implements AdApi {
 
     @Override
     public boolean updatePrice(long id, int price, String pin) {
-        throw new UnsupportedOperationException("TODO: implementera");
+        Optional<Ad> existingAd = getAd(id);
+        if (existingAd.isEmpty()) {
+            return false;
+        }
+
+        Ad current = existingAd.get();
+        Ad updated = new Ad(
+                current.id(),
+                current.subject(),
+                current.description(),
+                price,
+                current.seller()
+        );
+
+        String json = jsonMapper.writeValueAsString(updated);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/api/ads/" + id))
+                .header("Content-Type", "application/json")
+                .PUT(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+        int status = send(request).statusCode();
+        return switch (status) {
+            case 200 -> true;
+            case 403, 404 -> false;
+            case 400 -> throw new IllegalArgumentException(
+                    "Servern avvisade uppdateringen: ogiltiga annonsuppgifter.");
+            default -> throw new IllegalStateException(
+                    "Kunde inte ändra priset. Servern svarade med HTTP " + status);
+        };
     }
 
+
     @Override
-    public boolean deleteAd(long id, String pin) {
-        throw new UnsupportedOperationException("TODO: implementera");
+    public boolean deleteAd(long id) {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/api/ads/" + id))
+                .DELETE()
+                .build();
+
+        int status = send(request).statusCode();
+        return switch (status) {
+            case 204 -> true;
+            case 403, 404 -> false;
+            default -> throw new IllegalStateException(
+                    "Kunde inte radera annonsen. Servern svarade med HTTP " + status);
+        };
     }
 
     private HttpResponse<String> send(HttpRequest request) {
